@@ -42,9 +42,11 @@ public struct Transcript: Codable, Sendable {
         self.source = source
     }
 
+    /// The translated captions as their own transcript: Korean for most records, English for
+    /// a Korean record (see `CaptionTranslationTarget`).
     public var koreanTranscript: Transcript {
         var translated = self
-        translated.locale = "ko-KR"
+        translated.locale = CaptionTranslationTarget.localeIdentifier(forSource: locale)
         translated.captions = captions.compactMap { cue in
             guard let text = cue.koreanText, !text.isEmpty else { return nil }
             var korean = Caption(start: cue.start, end: cue.end, text: text, id: cue.id)

@@ -482,7 +482,8 @@ struct MeetingView: View {
         let language = displayName(for: model.transcript.locale)
         let input = inputTitle(for: model.transcript.source)
         let bilingual = showsTranslation
-        return bilingual ? "\(language) · \(input) · 한국어 번역" : "\(language) · \(input)"
+        let direction = CaptionTranslationTarget.directionLabel(forSource: model.transcript.locale)
+        return bilingual ? "\(input) · \(direction) 통역" : "\(language) · \(input)"
     }
 
     /// Starting can still be cancelled, so the primary button stays useful during setup.
@@ -524,9 +525,12 @@ final class MeetingViewState: ObservableObject {
     @Published var autoScroll = true
     @Published var showAssistant = true
 
+    /// Korean is prepared toward English, every other language toward Korean.
     func prepareTranslation(source: Locale.Language) {
-        if translationConfiguration?.source != source {
-            translationConfiguration = TranslationSession.Configuration(source: source, target: Locale.Language(identifier: "ko"))
+        let code = CaptionTranslationTarget.languageCode(forSource: source.languageCode?.identifier ?? "")
+        let target = Locale.Language(identifier: code)
+        if translationConfiguration?.source != source || translationConfiguration?.target != target {
+            translationConfiguration = TranslationSession.Configuration(source: source, target: target)
         }
         translationConfiguration?.invalidate()
     }

@@ -97,7 +97,7 @@ final class MeetingModel: ObservableObject {
     /// Typed credentials never leave these drafts except into the Keychain.
     @Published var translationKeyDrafts: [TranslationCredentialField: String] = [:]
     @Published private(set) var storedTranslationFields: Set<TranslationCredentialField> = []
-    @Published var translationStatus = "한국어 번역: 확정된 자막을 기다립니다."
+    @Published var translationStatus = "번역: 확정된 자막을 기다립니다."
     @Published var translationRetry = 0
     @Published var sessions: [MeetingSession] = []
     @Published var recentlySavedURL: URL?
@@ -1030,29 +1030,30 @@ final class MeetingModel: ObservableObject {
 
     // MARK: - Translation
 
+    /// The language the open record is translated into: English for Korean speech,
+    /// Korean for everything else.
+    var translationTargetName: String { CaptionTranslationTarget.displayName(forSource: transcript.locale) }
+
     func runInstalledTranslation() async {
         guard translationEnabled else {
-            translationStatus = "한국어 번역 꺼짐"
-            return
-        }
-        let language = Locale.Language(identifier: transcript.locale)
-        guard language.languageCode?.identifier != "ko" else {
-            translationStatus = "원문이 한국어입니다."
+            translationStatus = "번역 꺼짐"
             return
         }
         if translationProvider.isCloud {
             await runCloudTranslation()
             return
         }
-        let available = await LanguageAvailability().status(from: language, to: Locale.Language(identifier: "ko"))
+        let language = Locale.Language(identifier: transcript.locale)
+        let target = Locale.Language(identifier: CaptionTranslationTarget.languageCode(forSource: transcript.locale))
+        let available = await LanguageAvailability().status(from: language, to: target)
         guard !Task.isCancelled else { return }
         guard available == .installed else {
             translationStatus = available == .unsupported
-                ? "이 언어의 한국어 번역을 애플 번역에서 지원하지 않습니다."
+                ? "이 언어의 \(translationTargetName) 번역을 애플 번역에서 지원하지 않습니다."
                 : "번역 모델 준비를 눌러 언어 모델을 설치해 주세요."
             return
         }
-        let session = TranslationSession(installedSource: language, target: Locale.Language(identifier: "ko"))
+        let session = TranslationSession(installedSource: language, target: target)
         await runTranslation(session)
     }
 
@@ -1119,10 +1120,6 @@ final class MeetingModel: ObservableObject {
     func runCloudTranslation() async {
         let provider = translationProvider
         guard translationEnabled, provider.isCloud else { return }
-        guard Locale.Language(identifier: transcript.locale).languageCode?.identifier != "ko" else {
-            translationStatus = "원문이 한국어입니다."
-            return
-        }
         guard cloudTranslationConsent else {
             translationStatus = "\(provider.vendor)로 원문 전송에 동의해야 번역을 시작합니다."
             return
@@ -1158,7 +1155,7 @@ final class MeetingModel: ObservableObject {
                     try await Task.sleep(for: .milliseconds(300))
                     continue
                 }
-                translationStatus = "\(provider.vendor)로 한국어 번역 중입니다."
+                translationStatus = "\(provider.vendor)로 \(CaptionTranslationTarget.displayName(forSource: locale)) 번역 중입니다."
                 func stillCurrent() -> Bool {
                     translationLoopID == loop && translationEnabled &&
                         translationProvider == provider && transcript.created == record &&
@@ -1168,7 +1165,11 @@ final class MeetingModel: ObservableObject {
                 // Fixed glossary renderings go through placeholders; if the translator mangles
                 // any placeholder the sentence is translated again without them.
                 var response: String?
-                if let protection = glossary.protect(cue.text) {
+                // Fixed renderings are Korean, so they apply only when translating into Korean;
+                // a Korean record uses them the other way round, Korean wording to the term.
+                let protection = CaptionTranslationTarget.isKorean(locale)
+                    ? glossary.protectKorean(cue.text) : glossary.protect(cue.text)
+                if let protection {
                     let protected = try await translate(protection.text)
                     try Task.checkCancellation()
                     guard stillCurrent() else { return }
@@ -1208,7 +1209,7 @@ final class MeetingModel: ObservableObject {
         }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(transcript.bilingualPlainText, forType: .string)
-        status = "원문과 완료된 한국어 번역을 복사했습니다."
+        status = "원문과 완료된 \(translationTargetName) 번역을 복사했습니다."
     }
 
     func exportTXT() { export(.txt) }

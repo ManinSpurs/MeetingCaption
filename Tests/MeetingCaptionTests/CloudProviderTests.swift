@@ -35,6 +35,16 @@ struct CloudTranslationClientTests {
         #expect(try jsonObject(multilingual)["source_lang"] == nil)
     }
 
+    @Test func koreanSpeechIsTranslatedIntoEnglishByDeepLAndPapago() throws {
+        let deepL = try jsonObject(DeepLTranslationClient.makeRequest("안녕하세요.", sourceLocale: "ko-KR", key: Self.deepLFree))
+        #expect(deepL["target_lang"] as? String == "EN-US")
+        #expect(deepL["source_lang"] as? String == "KO")
+        let papago = try jsonObject(PapagoTranslationClient.makeRequest("안녕하세요.", sourceLocale: "ko-KR",
+                                                                        clientID: "abcd1234", clientSecret: "secret-0123456789abcdefghij"))
+        #expect(papago["source"] as? String == "ko")
+        #expect(papago["target"] as? String == "en")
+    }
+
     @Test func deepLResponsesAndFailuresMapToKoreanErrorsWithoutTheKey() async throws {
         let ok = #"{"translations":[{"detected_source_language":"EN","text":"안녕하세요."}]}"#
         #expect(try DeepLTranslationClient.parse(data: Data(ok.utf8), status: 200) == "안녕하세요.")
