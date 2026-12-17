@@ -1,3 +1,4 @@
+import CaptionCore
 import Foundation
 import Security
 
@@ -95,7 +96,7 @@ struct GoogleTranslationClient {
         request.setValue(key, forHTTPHeaderField: "X-goog-api-key")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let source = sourceLocale.replacingOccurrences(of: "_", with: "-").split(separator: "-").first.map(String.init) ?? ""
-        var body = ["q": text, "target": "ko", "format": "text"]
+        var body = ["q": text, "target": CaptionTranslationTarget.languageCode(forSource: sourceLocale), "format": "text"]
         if !source.isEmpty { body["source"] = source }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let data: Data

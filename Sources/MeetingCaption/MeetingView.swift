@@ -345,7 +345,7 @@ struct MeetingView: View {
 
     private var translationChip: String {
         guard model.translationEnabled else { return "번역 꺼짐" }
-        let title = model.translationProvider.title
+        let title = "\(CaptionTranslationTarget.directionLabel(forSource: model.localeID)) · \(model.translationProvider.title)"
         switch translationNotice {
         case .needsConsent: return "번역 · \(title) · 동의 필요"
         case .needsKeys: return "번역 · \(title) · 키 필요"
@@ -388,6 +388,16 @@ struct MeetingView: View {
             .buttonStyle(.borderless)
             .font(.caption)
             .help("입력과 인식 언어 설정 열기")
+            Button {
+                model.swapKoreanEnglish()
+            } label: {
+                Label(CaptionTranslationTarget.isKorean(model.localeID) ? "한→영" : "영→한",
+                      systemImage: "arrow.left.arrow.right")
+            }
+            .buttonStyle(.borderless)
+            .font(.caption)
+            .disabled(model.isLocked)
+            .help("말하는 언어를 한국어와 영어 사이에서 바꿉니다. 새 기록으로 시작하며, 기록 중에는 중지 후 바꿀 수 있습니다.")
             Button {
                 SettingsNavigation.shared.show(.assist, using: openSettings)
             } label: {
@@ -482,7 +492,8 @@ struct MeetingView: View {
         let language = displayName(for: model.transcript.locale)
         let input = inputTitle(for: model.transcript.source)
         let bilingual = showsTranslation
-        return bilingual ? "\(language) · \(input) · 한국어 번역" : "\(language) · \(input)"
+        let direction = CaptionTranslationTarget.directionLabel(forSource: model.transcript.locale)
+        return bilingual ? "\(input) · \(direction) 통역" : "\(language) · \(input)"
     }
 
     /// Starting can still be cancelled, so the primary button stays useful during setup.
@@ -524,9 +535,12 @@ final class MeetingViewState: ObservableObject {
     @Published var autoScroll = true
     @Published var showAssistant = true
 
+    /// Korean is prepared toward English, every other language toward Korean.
     func prepareTranslation(source: Locale.Language) {
-        if translationConfiguration?.source != source {
-            translationConfiguration = TranslationSession.Configuration(source: source, target: Locale.Language(identifier: "ko"))
+        let code = CaptionTranslationTarget.languageCode(forSource: source.languageCode?.identifier ?? "")
+        let target = Locale.Language(identifier: code)
+        if translationConfiguration?.source != source || translationConfiguration?.target != target {
+            translationConfiguration = TranslationSession.Configuration(source: source, target: target)
         }
         translationConfiguration?.invalidate()
     }

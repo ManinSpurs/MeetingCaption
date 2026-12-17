@@ -20,6 +20,17 @@ struct GoogleTranslationTests {
         #expect(try await client.translate("hello", sourceLocale: "en-US", apiKey: key) == "안녕")
     }
 
+    @Test func koreanSpeechIsTranslatedIntoEnglish() async throws {
+        let client = GoogleTranslationClient { request in
+            let body = try #require(request.httpBody)
+            let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: String])
+            #expect(json == ["q": "안녕하세요", "source": "ko", "target": "en", "format": "text"])
+            return (Data(#"{"data":{"translations":[{"translatedText":"Hello"}]}}"#.utf8),
+                    HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        #expect(try await client.translate("안녕하세요", sourceLocale: "ko-KR", apiKey: key) == "Hello")
+    }
+
     @Test(arguments: [403, 429, 302, 200])
     func errorsAreSanitized(status: Int) async throws {
         let client = GoogleTranslationClient { _ in

@@ -35,14 +35,16 @@ public enum TranscriptExport {
             : chosenURL.appendingPathExtension(format.rawValue)
         let stem = url.deletingPathExtension()
         let korean = transcript.koreanTranscript
+        // "ko" beside an English record, "en" beside a Korean one.
+        let translated = CaptionTranslationTarget.languageCode(forSource: transcript.locale)
         var files = [TranscriptExportFile(url: url, text: format == .srt ? transcript.srt
             : (markedOnly ? transcript.plainText : transcript.markedPlainText))]
         guard transcript.hasTranslations else { return files }
         if format == .srt {
-            files.append(TranscriptExportFile(url: stem.appendingPathExtension("ko.srt"), text: korean.srt))
+            files.append(TranscriptExportFile(url: stem.appendingPathExtension("\(translated).srt"), text: korean.srt))
             files.append(TranscriptExportFile(url: stem.appendingPathExtension("bilingual.srt"), text: transcript.bilingualSRT))
         } else {
-            files.append(TranscriptExportFile(url: stem.appendingPathExtension("ko.txt"),
+            files.append(TranscriptExportFile(url: stem.appendingPathExtension("\(translated).txt"),
                                               text: markedOnly ? korean.plainText : korean.markedPlainText))
             files.append(TranscriptExportFile(url: stem.appendingPathExtension("bilingual.txt"),
                                               text: markedOnly ? transcript.bilingualPlainText : transcript.markedBilingualPlainText))

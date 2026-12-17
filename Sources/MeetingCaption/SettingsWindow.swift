@@ -77,9 +77,9 @@ enum TranslationNotice: Equatable {
 }
 
 extension MeetingViewState {
-    /// Korean source needs no translation.
+    /// Every recognized language is translated: Korean into English, the rest into Korean.
     static func canTranslate(localeID: String) -> Bool {
-        Locale.Language(identifier: localeID).languageCode?.identifier != "ko"
+        !CaptionTranslationTarget.sourceLanguage(localeID).isEmpty
     }
 
     /// Preparing a model needs a `TranslationSession`, which only the main window's
@@ -157,6 +157,7 @@ private struct GeneralSettingsPane: View {
             Section("자막") {
                 Picker("문장 합치기 대기", selection: $model.captionPauseSeconds) {
                     Text("끄기 · 바로 번역").tag(0.0)
+                    Text("0.5초 · 빠른 통역").tag(0.5)
                     Text("1초").tag(1.0)
                     Text("2초 · 기본").tag(2.0)
                     Text("3초").tag(3.0)
@@ -199,8 +200,8 @@ private struct AssistSettingsPane: View {
 
     var body: some View {
         Form {
-            Section("한국어 번역") {
-                Toggle("한국어 번역", isOn: $model.translationEnabled)
+            Section("번역 · 한국어↔영어") {
+                Toggle("번역", isOn: $model.translationEnabled)
                 Picker("번역 제공자", selection: $model.translationProvider) {
                     ForEach(CaptionTranslationProvider.allCases) { provider in
                         Text(provider.title).tag(provider)
@@ -241,8 +242,9 @@ private struct AssistSettingsPane: View {
     private var explanation: String {
         let status = model.translationStatus.trimmingCharacters(in: .whitespacesAndNewlines)
         if !status.isEmpty { return status }
-        if !model.translationEnabled { return "번역을 켜면 확정된 문장에 한국어 번역을 함께 보관합니다. 이미 번역된 문장은 계속 표시됩니다." }
-        return "번역 모델을 준비하면 확정된 문장부터 한국어 번역이 붙습니다."
+        let direction = CaptionTranslationTarget.directionLabel(forSource: model.localeID)
+        if !model.translationEnabled { return "번역을 켜면 확정된 문장에 번역(\(direction))을 함께 보관합니다. 인식 언어가 한국어면 영어로, 그 밖의 언어면 한국어로 번역합니다. 이미 번역된 문장은 계속 표시됩니다." }
+        return "번역 모델을 준비하면 확정된 문장부터 번역(\(direction))이 붙습니다."
     }
 
     private var appleAI: some View {

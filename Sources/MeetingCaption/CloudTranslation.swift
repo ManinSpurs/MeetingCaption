@@ -1,3 +1,4 @@
+import CaptionCore
 import Foundation
 import Security
 
@@ -245,7 +246,9 @@ struct DeepLTranslationClient {
         request.timeoutInterval = 30
         request.setValue("DeepL-Auth-Key \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        var body: [String: Any] = ["text": [text], "target_lang": "KO"]
+        // DeepL wants a regional English ("EN-US"); plain "EN" is deprecated as a target.
+        let target = CaptionTranslationTarget.isKorean(sourceLocale) ? "EN-US" : "KO"
+        var body: [String: Any] = ["text": [text], "target_lang": target]
         let source = CloudTranslators.languageCode(sourceLocale).uppercased()
         if sources.contains(source) { body["source_lang"] = source }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -285,8 +288,9 @@ struct DeepLTranslationClient {
 /// with the application's Client ID and Client Secret headers.
 struct PapagoTranslationClient {
     static let endpoint = URL(string: "https://papago.apigw.ntruss.com/nmt/v1/translation")!
-    /// Source languages the text API translates into Korean; others are auto-detected.
-    static let sources: Set<String> = ["en", "ja", "zh-CN", "zh-TW", "vi", "th", "id", "fr", "es", "ru", "de", "it"]
+    /// Source languages the text API translates into Korean (and "ko", translated into
+    /// English); others are auto-detected.
+    static let sources: Set<String> = ["ko", "en", "ja", "zh-CN", "zh-TW", "vi", "th", "id", "fr", "es", "ru", "de", "it"]
     var transport: TranslationHTTP.Transport = TranslationHTTP.live
 
     static func source(for locale: String) -> String {
@@ -307,7 +311,8 @@ struct PapagoTranslationClient {
         request.setValue(clientSecret, forHTTPHeaderField: "X-NCP-APIGW-API-KEY")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "source": source(for: sourceLocale), "target": "ko", "text": text
+            "source": source(for: sourceLocale),
+            "target": CaptionTranslationTarget.languageCode(forSource: sourceLocale), "text": text
         ])
         return request
     }
