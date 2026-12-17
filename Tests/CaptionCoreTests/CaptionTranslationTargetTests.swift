@@ -40,5 +40,31 @@ struct CaptionTranslationTargetTests {
         #expect(glossary.protectKorean("힙합 공연") == nil)
         #expect(glossary.protectKorean("최고유값") == nil)
         #expect(glossary.protectKorean("용어가 없습니다.") == nil)
+        // Stacked particles still mark the end of the term.
+        #expect(glossary.protectKorean("힙에서는 찾습니다.")?.text == "QXZ0Q에서는 찾습니다.")
+        #expect(glossary.protectKorean("힙에서도 찾습니다.")?.text == "QXZ0Q에서도 찾습니다.")
+        #expect(glossary.protectKorean("고유값에서는 다릅니다.")?.text == "QXZ0Q에서는 다릅니다.")
+    }
+
+    @Test func oneSyllableRenderingsDoNotSwallowLongerWords() {
+        let glossary = Glossary(entries: [GlossaryEntry(term: "soup", korean: "국")])
+        #expect(glossary.protectKorean("국가 정책을 설명합니다.") == nil)
+        #expect(glossary.protectKorean("국가는 다릅니다.") == nil)
+        #expect(glossary.protectKorean("국 맛이 좋습니다.")?.text == "QXZ0Q 맛이 좋습니다.")
+        #expect(glossary.protectKorean("국에서 맛이 납니다.")?.text == "QXZ0Q에서 맛이 납니다.")
+    }
+
+    @Test func sharedKoreanRenderingsAreLeftForTheTranslator() {
+        for entries in [[GlossaryEntry(term: "apple", korean: "사과"), GlossaryEntry(term: "apology", korean: "사과")],
+                        [GlossaryEntry(term: "apology", korean: "사과"), GlossaryEntry(term: "apple", korean: "사과")]] {
+            let glossary = Glossary(entries: entries + [GlossaryEntry(term: "heap", korean: "힙")])
+            #expect(glossary.protectKorean("사과를 받아들였습니다.") == nil)
+            let protection = glossary.protectKorean("힙에서 사과를 찾습니다.")
+            #expect(protection?.text == "QXZ0Q에서 사과를 찾습니다.")
+            #expect(protection?.renderings == ["heap"])
+        }
+        // The same term saved twice with one rendering is not ambiguous.
+        let repeated = Glossary(entries: [GlossaryEntry(term: "heap", korean: "힙"), GlossaryEntry(term: "Heap", korean: "힙")])
+        #expect(repeated.protectKorean("힙에서")?.renderings.count == 1)
     }
 }
