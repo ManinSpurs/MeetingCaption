@@ -157,6 +157,7 @@ private struct GeneralSettingsPane: View {
             Section("자막") {
                 Picker("문장 합치기 대기", selection: $model.captionPauseSeconds) {
                     Text("끄기 · 바로 번역").tag(0.0)
+                    Text("0.5초 · 빠른 통역").tag(0.5)
                     Text("1초").tag(1.0)
                     Text("2초 · 기본").tag(2.0)
                     Text("3초").tag(3.0)

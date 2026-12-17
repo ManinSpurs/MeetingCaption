@@ -54,7 +54,7 @@ final class MeetingModel: ObservableObject {
     @Published var isSwitchingSession = false
     @Published var captionPauseSeconds: Double = {
         let saved = UserDefaults.standard.object(forKey: "meetingCaptionPauseSeconds") as? Double ?? 2
-        return [0, 1, 2, 3, 5].contains(saved) ? saved : 2
+        return [0, 0.5, 1, 2, 3, 5].contains(saved) ? saved : 2
     }() {
         didSet {
             flushCaptionPause()
@@ -1034,6 +1034,20 @@ final class MeetingModel: ObservableObject {
     /// Korean for everything else.
     var translationTargetName: String { CaptionTranslationTarget.displayName(forSource: transcript.locale) }
 
+    /// Switches recognition between Korean and English for the next record, so the other
+    /// side of a Korean–English conversation is captioned and translated the other way.
+    /// Like any language change it starts a new record, and only while nothing is running.
+    func swapKoreanEnglish() {
+        guard !isLocked else { return }
+        let toKorean = !CaptionTranslationTarget.isKorean(localeID)
+        let preferred = toKorean ? "ko-KR" : "en-US"
+        let code = toKorean ? "ko" : "en"
+        let supported = locales.map(\.identifier)
+        localeID = supported.first { $0.replacingOccurrences(of: "_", with: "-") == preferred }
+            ?? supported.first { CaptionTranslationTarget.sourceLanguage($0) == code }
+            ?? preferred
+    }
+
     func runInstalledTranslation() async {
         guard translationEnabled else {
             translationStatus = "번역 꺼짐"
@@ -1151,8 +1165,9 @@ final class MeetingModel: ObservableObject {
                   transcript.created == record, transcript.locale == locale,
                   !provider.isCloud || cloudTranslationConsent {
                 // Oldest-first keeps the transcript's chronological order stable for the reader.
+                // A short wait keeps a sentence's translation close behind its caption.
                 guard let cue = nextTranslationCaption else {
-                    try await Task.sleep(for: .milliseconds(300))
+                    try await Task.sleep(for: .milliseconds(100))
                     continue
                 }
                 translationStatus = "\(provider.vendor)로 \(CaptionTranslationTarget.displayName(forSource: locale)) 번역 중입니다."

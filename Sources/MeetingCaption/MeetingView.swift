@@ -345,7 +345,7 @@ struct MeetingView: View {
 
     private var translationChip: String {
         guard model.translationEnabled else { return "번역 꺼짐" }
-        let title = model.translationProvider.title
+        let title = "\(CaptionTranslationTarget.directionLabel(forSource: model.localeID)) · \(model.translationProvider.title)"
         switch translationNotice {
         case .needsConsent: return "번역 · \(title) · 동의 필요"
         case .needsKeys: return "번역 · \(title) · 키 필요"
@@ -388,6 +388,16 @@ struct MeetingView: View {
             .buttonStyle(.borderless)
             .font(.caption)
             .help("입력과 인식 언어 설정 열기")
+            Button {
+                model.swapKoreanEnglish()
+            } label: {
+                Label(CaptionTranslationTarget.isKorean(model.localeID) ? "한→영" : "영→한",
+                      systemImage: "arrow.left.arrow.right")
+            }
+            .buttonStyle(.borderless)
+            .font(.caption)
+            .disabled(model.isLocked)
+            .help("말하는 언어를 한국어와 영어 사이에서 바꿉니다. 새 기록으로 시작하며, 기록 중에는 중지 후 바꿀 수 있습니다.")
             Button {
                 SettingsNavigation.shared.show(.assist, using: openSettings)
             } label: {

@@ -169,6 +169,34 @@ struct CloudTranslationModelTests {
         }
     }
 
+    @Test func koreanRecordIsTranslatedIntoEnglishWithTheGlossaryReversed() async throws {
+        var calls: [(String, String)] = []
+        try await withModel(provider: .deepL, translate: { _, text, locale, _ in
+            calls.append((text, locale))
+            return text == "QXZ0Q에서 찾습니다." ? "Found in the QXZ0Q." : "EN: " + text
+        }) { model, _ in
+            model.localeID = "ko-KR"
+            #expect(CaptionTranslationTarget.isKorean(model.transcript.locale))
+            model.glossary = Glossary(entries: [GlossaryEntry(term: "heap", korean: "힙")])
+            model.transcript.captions = [Caption(start: 0, end: 1, text: "힙에서 찾습니다."),
+                                         Caption(start: 2, end: 3, text: "안녕하세요.")]
+            model.cloudTranslationConsent = true
+            let work = Task { await model.runCloudTranslation() }
+            for await transcript in model.$transcript.values where transcript.captions.last?.koreanText != nil { break }
+            work.cancel()
+            await work.value
+            #expect(model.transcript.captions.map(\.koreanText) == ["Found in the heap.", "EN: 안녕하세요."])
+            #expect(calls.map(\.0) == ["QXZ0Q에서 찾습니다.", "안녕하세요."])
+            #expect(calls.allSatisfy { CaptionTranslationTarget.isKorean($0.1) })
+            #expect(model.translationTargetName == "영어")
+
+            model.swapKoreanEnglish()
+            #expect(CaptionTranslationTarget.sourceLanguage(model.localeID) == "en")
+            model.swapKoreanEnglish()
+            #expect(CaptionTranslationTarget.isKorean(model.localeID))
+        }
+    }
+
     @Test func revokedConsentDiscardsALatePapagoResult() async throws {
         let gate = PapagoGate()
         try await withModel(provider: .papago, translate: { _, _, _, keys in
