@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Show toolchain
         run: |
@@ -31,5 +31,5 @@ jobs:
       - name: Build app bundle
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          MEETINGCAPTION_APP_PATH="$RUNNER_TEMP/out/MeetingCaption.app" ./build-meeting.sh
+          MEETINGCAPTION_APP_PATH="$RUNNER_TEMP/out/MeetingCaption.app" zsh ./build-meeting.sh
           ls -la "$RUNNER_TEMP/out/MeetingCaption.app/Contents/MacOS"
