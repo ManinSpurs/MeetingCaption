@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "MeetingCaption for Chrome",
+  "short_name": "MeetingCaption",
+  "version": "0.1.0",
+  "description": "브라우저 탭의 회의 소리에 실시간 자막과 한국어·영어·일본어 번역을 띄웁니다.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "MeetingCaption 자막 패널 열기",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "options_page": "options.html",
+  "permissions": ["tabCapture", "activeTab", "scripting", "sidePanel", "storage", "contextMenus"],
+  "host_permissions": [
+    "https://translation.googleapis.com/*",
+    "https://api.deepl.com/*",
+    "https://api-free.deepl.com/*",
+    "https://papago.apigw.ntruss.com/*",
+    "https://api.openai.com/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y" },
+      "description": "자막 패널 열기"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

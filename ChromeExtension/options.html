@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>MeetingCaption 설정</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="options">
+  <h1>MeetingCaption 설정</h1>
+  <p class="muted">키는 이 컴퓨터의 크롬 프로필에만 저장되고 다른 컴퓨터로 동기화되지 않아요. 키는 각 서비스의 주소로만 보내요.</p>
+
+  <section class="card">
+    <h2>번역 키</h2>
+    <label>Google Translation API 키 <input type="password" id="googleKey" autocomplete="off"></label>
+    <p class="hint">Cloud Translation API와 결제를 켠 프로젝트의 <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">사용자 인증 정보</a>에서 만든 API 키. 번역한 글자 수만큼 요금이 나와요.</p>
+    <label>DeepL API 인증 키 <input type="password" id="deeplKey" autocomplete="off"></label>
+    <p class="hint"><a href="https://www.deepl.com/your-account/keys" target="_blank" rel="noopener">DeepL 계정의 API 키</a>. 무료 플랜 키는 끝이 :fx예요. 무료 플랜에서는 보낸 글이 DeepL 서비스 개선에 쓰일 수 있어요.</p>
+    <div class="row">
+      <label>Papago Client ID <input type="password" id="papagoId" autocomplete="off"></label>
+      <label>Papago Client Secret <input type="password" id="papagoSecret" autocomplete="off"></label>
+    </div>
+    <p class="hint"><a href="https://console.ncloud.com/" target="_blank" rel="noopener">NAVER Cloud 콘솔</a> → Papago Translation에서 등록한 Application의 인증 정보.</p>
+  </section>
+
+  <section class="card">
+    <h2>OpenAI (음성인식·번역)</h2>
+    <label>OpenAI API 키 <input type="password" id="openaiKey" autocomplete="off"></label>
+    <p class="hint"><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI API 키</a>. ChatGPT 구독과는 별개로 사용한 만큼 요금이 나와요.</p>
+    <div class="row">
+      <label>음성인식 모델
+        <select id="sttModel"></select>
+      </label>
+      <label>문장을 끊는 쉼 (OpenAI 인식)
+        <select id="pauseMs">
+          <option value="500">0.5초 (빠름)</option>
+          <option value="700">0.7초</option>
+          <option value="1000">1초 (문장이 덜 끊김)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="saveKeys" class="primary" style="width:auto">키 저장</button>
+    <span id="keysSaved" class="saved"></span>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>용어집</h2>
+    <p class="hint">자막에 이 용어가 나오면 번역에서 고정된 표현을 써요. ‘잘못 들린 말’은 원문 자막에서 용어로 고쳐요(쉼표로 구분). Mac 앱에서 내보낸 용어집 CSV도 불러올 수 있어요.</p>
+    <table class="glossary">
+      <thead><tr><th>용어 (원문)</th><th>한국어로</th><th>English로</th><th>日本語로</th><th>잘못 들린 말</th><th></th></tr></thead>
+      <tbody id="glossaryRows"></tbody>
+    </table>
+    <div class="actions">
+      <button id="addRow">줄 추가</button>
+      <button id="saveGlossary" class="primary" style="width:auto">용어집 저장</button>
+      <button id="exportCsv">CSV 내보내기</button>
+      <label class="check" style="margin:0"><input type="file" id="importCsv" accept=".csv,.txt,text/csv" hidden><button id="importButton">CSV 불러오기</button></label>
+      <span id="glossarySaved" class="saved"></span>
+    </div>
+  </section>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

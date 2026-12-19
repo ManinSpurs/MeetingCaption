@@ -1,0 +1,9 @@
+{
+  "name": "meetingcaption-chrome",
+  "private": true,
+  "type": "module",
+  "description": "Tests for the MeetingCaption Chrome extension. The extension itself needs no build step.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>MeetingCaption</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="panel">
+  <header>
+    <h1>MeetingCaption</h1>
+    <span id="state" class="pill">대기</span>
+    <button id="openOptions" class="icon" title="키·용어집 설정" aria-label="키·용어집 설정">⚙︎</button>
+  </header>
+
+  <section class="card controls">
+    <label>인식 방식
+      <select id="engine">
+        <option value="chrome">크롬 음성인식 (무료)</option>
+        <option value="openai">OpenAI 음성인식 (키 필요, 유료)</option>
+      </select>
+    </label>
+    <label>말하는 언어
+      <select id="language">
+        <option value="auto">자동 감지 (OpenAI만)</option>
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </label>
+    <div class="row">
+      <label>번역할 언어
+        <select id="target">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="none">번역 안 함</option>
+        </select>
+      </label>
+      <label title="말하는 사람이 이미 번역할 언어로 말할 때">같은 언어일 때
+        <select id="alternate">
+          <option value="en">English로</option>
+          <option value="ko">한국어로</option>
+          <option value="ja">日本語로</option>
+          <option value="none">번역 안 함</option>
+        </select>
+      </label>
+    </div>
+    <label>번역 서비스
+      <select id="provider">
+        <option value="google">Google Cloud Translation</option>
+        <option value="deepl">DeepL API</option>
+        <option value="papago">Papago (NAVER Cloud)</option>
+        <option value="openai">OpenAI</option>
+      </select>
+    </label>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="overlay"> 화면 위에 자막</label>
+      <label class="check"><input type="checkbox" id="showOriginal"> 화면 자막에 원문도</label>
+      <label class="check" id="onDeviceRow"><input type="checkbox" id="onDevice"> 이 컴퓨터 안에서 인식 (가능할 때)</label>
+    </div>
+    <label>글자 크기 <input type="range" id="fontSize" min="14" max="40" step="1"></label>
+    <button id="toggle" class="primary">이 탭 자막 시작</button>
+    <p id="tabName" class="muted"></p>
+    <p id="message" class="message" role="status"></p>
+  </section>
+
+  <section class="transcript" id="transcript" aria-live="polite">
+    <p class="empty muted" id="empty">회의나 영상이 나오는 탭에서 툴바의 MeetingCaption 아이콘을 누른 뒤, 위의 시작 버튼을 눌러 주세요.</p>
+  </section>
+  <p id="interim" class="interim"></p>
+
+  <footer>
+    <button id="copy">복사</button>
+    <button id="saveTxt">.txt 저장</button>
+    <button id="saveSrt">.srt 저장</button>
+    <button id="clear">지우기</button>
+  </footer>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
